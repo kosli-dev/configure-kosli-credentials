@@ -9,8 +9,8 @@ after it (the Kosli CLI, `curl`) are authenticated. It is to Kosli what
 `aws-actions/configure-aws-credentials` is to AWS.
 
 > [!WARNING]
-> **Experimental.** This action lives in `kosli-labs`, where things are tried out. Its inputs,
-> outputs and behaviour may change without notice, and no version has been tagged yet.
+> **Not released yet.** No version of this action has been tagged, and its inputs, outputs and
+> behaviour may still change without notice.
 
 ## Usage
 
@@ -26,7 +26,7 @@ jobs:
 
       - uses: kosli-dev/setup-cli-action@v5
 
-      - uses: kosli-labs/configure-kosli-credentials@main
+      - uses: kosli-dev/configure-kosli-credentials@main
         with:
           org: my-org
           service-account: github-ci
@@ -79,7 +79,7 @@ The Kosli CLI accepts comma-separated lists in `KOSLI_HOST` and `KOSLI_API_TOKEN
 position, to report to more than one Kosli instance. Give the action the same list:
 
 ```yaml
-      - uses: kosli-labs/configure-kosli-credentials@main
+      - uses: kosli-dev/configure-kosli-credentials@main
         with:
           host: https://app.kosli.com,https://kosli.example.com
           org: my-org
@@ -136,11 +136,11 @@ reusable workflow.
 The `<owner>/<repo>` part has two forms. GitHub writes it with the owner's and the repository's
 numeric IDs, as `<owner>@<owner-id>/<repo>@<repo-id>`, for a repository created, renamed or
 transferred after 15 July 2026, and for one that has opted in to what GitHub calls immutable
-subject claims. Older repositories keep the names alone. This repository is a new one, and its
-own pull requests present:
+subject claims. Older repositories keep the names alone. This repository is a new one, and a
+push to its `main` branch presents:
 
 ```text
-repo:kosli-labs@310659417/configure-kosli-credentials@1491590193:pull_request
+repo:kosli-dev@60883186/configure-kosli-credentials@1496537339:ref:refs/heads/main
 ```
 
 A GitHub organization or repository can also change which claims make up `sub`. So the surest

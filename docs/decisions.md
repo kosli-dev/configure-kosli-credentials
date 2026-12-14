@@ -51,8 +51,8 @@ build or check a `sub` from the repository and ref, because the format is not fi
 repository created, renamed or transferred after 15 July 2026, or opted in to GitHub's immutable
 subject claims, has `repo:<owner>@<owner-id>/<repo>@<repo-id>:...` where older ones have
 `repo:<owner>/<repo>:...`, and an organization or repository can change which claims make up
-`sub`. The end-to-end job showed the first of these: this repository presents
-`repo:kosli-labs@310659417/configure-kosli-credentials@1491590193:pull_request`.
+`sub`. The end-to-end job showed the first of these: on a push to `main` this repository
+presents `repo:kosli-dev@60883186/configure-kosli-credentials@1496537339:ref:refs/heads/main`.
 
 ## No token, or part of one, is ever logged
 
