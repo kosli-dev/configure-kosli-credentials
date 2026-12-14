@@ -195,11 +195,36 @@ The end-to-end job in `.github/workflows/test.yaml` runs the action with `uses: 
 does not verify the token's signature and knows nothing of trust rules. No job talks to a real
 Kosli host.
 
+## Versions and releases
+
+Decided by Graham on 14 December 2026.
+
+- **A version is a tag of the form `v1.2.3`** on a commit of `main`. There is nothing to build,
+  so the tagged commit is the whole release.
+- **The first version is `v0.1.0`**, made once the action has run against a real Kosli host. The
+  leading 0 says what the README's warning says: inputs, outputs and behaviour may still change.
+  `v1.0.0` follows once Kosli's own pipelines have used the action.
+- **Users pin a full commit SHA, with the version in a comment**:
+  `uses: kosli-dev/configure-kosli-credentials@<sha> # v0.1.0`. That is how Kosli's own
+  workflows use it, and what the README advises once there is a release to pin.
+- **There is no moving major tag**, a `v1` that is pointed at each new release. A tag that moves
+  is what pinning a SHA protects against. One may be introduced later, since many users expect
+  `@v1` to work.
+- **A release is made by hand in GitHub's Releases screens**, which create the tag. There is no
+  release workflow: `setup-cli-action` has one because it builds and commits `dist/`, and there
+  is nothing to build here. A published release with notes is also what Dependabot shows when it
+  proposes a newer pin.
+- **Only members of the kosli-dev organization create tags.** Creating one takes write access
+  to this repository, which members have and nobody else does, so this needs no rule of its own.
+
+Not decided: whether a version tag, once made, can be moved or deleted. Nothing prevents it
+today. A tag ruleset for `v*.*.*` that blocks updates and deletions would, and would still leave
+room for a moving major tag later.
+
 ## Not done yet
 
-- **No release workflow and no tags.** `setup-cli-action`'s release workflow exists to build and
-  commit `dist/`, and uses a Slack token and a shared notification action. There is nothing to
-  build here, so a release is only a tag; how tags and a rolling major tag are made is undecided.
+- **No release yet.** The first, `v0.1.0`, waits for a run against a real Kosli host. Whether a
+  version tag can be moved or deleted once it is made is undecided; see "Versions and releases".
 - **No job against a real Kosli host.** It needs a service account and a trust rule for this
   repository.
 - **Linux only in CI.** The action uses nothing specific to an operating system, but it has not
