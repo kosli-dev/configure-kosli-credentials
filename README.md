@@ -99,26 +99,18 @@ Kosli needs two things before it will accept a job's identity token:
 2. A trust rule on that service account, naming who may act as it: the issuer of the identity
    token and the claims it must carry.
 
-Today a trust rule is created with an API call by an admin of the org, authenticated with that
-admin's own Kosli API token:
+An admin of the org makes both on the org's **Service accounts** page in Kosli. To add the trust
+rule, open the service account's menu, choose **Add trust rule**, and fill in:
 
-```shell
-curl --request POST \
-  --header "Authorization: Bearer ${KOSLI_ADMIN_API_TOKEN}" \
-  --header "Content-Type: application/json" \
-  --data '{
-    "issuer": "https://token.actions.githubusercontent.com",
-    "claims": {"sub": "repo:my-github-org/my-repo:ref:refs/heads/main"},
-    "max_duration_seconds": 900
-  }' \
-  "https://app.kosli.com/api/v2/service-accounts/my-org/github-ci/trust-rules"
-```
+| Field | What to enter |
+|---|---|
+| Issuer | `https://token.actions.githubusercontent.com`. It is always this for GitHub Actions. |
+| Claims | `sub`, with the `sub` of the job to admit; see [What `sub` looks like](#what-sub-looks-like). Then `repository_id` or `repository_owner_id`; see [The id a rule must name](#the-id-a-rule-must-name). |
+| Longest token, in seconds | Optional, from 60 to 3600. Left blank, a token lasts five minutes. Set it if you want `duration-seconds` to ask for more than that. |
 
-- `issuer` is always `https://token.actions.githubusercontent.com` for GitHub Actions.
-- `claims.sub` must equal the identity token's `sub` exactly. If the rule names other claims,
-  each of them must match too.
-- `max_duration_seconds` is the longest token the rule allows, from 60 to 3600. Set it if you want
-  `duration-seconds` to ask for more than the default.
+A job is admitted when its identity token carries every claim the rule names, each with exactly
+the value given. The rule is listed under the service account, above its API keys, and can be
+deleted there. A rule cannot be edited: delete it and add another.
 
 ### What `sub` looks like
 
@@ -154,6 +146,48 @@ claims and both forms in its
 > trust rule for it admits the run of every pull request in that repository, whatever the pull
 > request changes. Give such a rule a service account that can do no more than you would let any
 > pull request do.
+
+### The id a rule must name
+
+Kosli refuses a trust rule for GitHub's issuer unless it names an id, because GitHub signs
+identity tokens for every repository it hosts and a name can change hands. When a repository or
+its owner is renamed or deleted, somebody else can take the name, and their jobs then present
+the same `sub`. GitHub never gives an id to anyone else. So beside `sub`, a rule needs one of:
+
+- `repository_id`, the numeric id of the repository, or
+- `repository_owner_id`, the numeric id of the user or organization that owns it.
+
+Every identity token GitHub issues carries both claims. This prints the repository's id and then
+its owner's:
+
+```shell
+gh api repos/my-github-org/my-repo --jq '.id, .owner.id'
+```
+
+A rule needs neither claim when its `sub` is in the form that carries both ids, described above.
+
+### Making a rule with the API
+
+A trust rule can also be made with an API call, which suits rules kept in code. An admin of the
+org makes the call, authenticated with their own Kosli API token:
+
+```shell
+curl --request POST \
+  --header "Authorization: Bearer ${KOSLI_ADMIN_API_TOKEN}" \
+  --header "Content-Type: application/json" \
+  --data '{
+    "issuer": "https://token.actions.githubusercontent.com",
+    "claims": {
+      "sub": "repo:my-github-org/my-repo:ref:refs/heads/main",
+      "repository_id": "123456789"
+    },
+    "max_duration_seconds": 900
+  }' \
+  "https://app.kosli.com/api/v2/service-accounts/my-org/github-ci/trust-rules"
+```
+
+The fields are the page's: `issuer`, `claims`, whose values are all written as text, and
+`max_duration_seconds` for the longest token.
 
 ## Troubleshooting
 
